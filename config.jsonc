@@ -1,0 +1,16 @@
+{
+  // Измените под настройки сканера. Порт не обнаруживается автоматически.
+  "Port": "COM3",
+  "BaudRate": 9600,
+  "DataBits": 8,
+  "Parity": "None",
+  "StopBits": "One",
+  "Handshake": "None",
+  "DtrEnable": false,
+  "RtsEnable": false,
+  // Только CR, LF или CRLF; UTF-8, без изменения содержимого КИ.
+  "ScanEnd": "\r\n",
+  "Mode": "keyboard", // keyboard | ctrl-v | shift-insert
+  "After": "none", // none | enter | tab
+  "MaxScanLength": 4096,
+}

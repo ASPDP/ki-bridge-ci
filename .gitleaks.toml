@@ -1,0 +1,10 @@
+title = "KiBridge"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "ki-demo"
+description = "Synthetic KiBridge classroom marker"
+regex = '''KI_DEMO_[A-Z0-9]{24}'''
+keywords = ["KI_DEMO_"]

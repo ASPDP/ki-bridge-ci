@@ -1,0 +1,49 @@
+name: KiBridge CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan commits reachable from this revision
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks@sha256:b5918eb91b8d2473cec722f066abb4352e4ffdc4ec9f4283ec143aba9ec9ebc4 \
+            git . --log-opts=HEAD --config .gitleaks.toml --redact=100 --verbose --exit-code=1
+
+  tests:
+    name: Format and tests
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: |
+            src/packages.lock.json
+            tests/packages.lock.json
+      - name: Restore pinned packages
+        run: dotnet restore tests/Tests.csproj --locked-mode
+      - name: Check source formatting
+        run: dotnet format whitespace src/KiBridge.csproj --verify-no-changes --no-restore
+      - name: Check test formatting
+        run: dotnet format whitespace tests/Tests.csproj --verify-no-changes --no-restore
+      - name: Build both projects
+        run: dotnet build tests/Tests.csproj -c Release --no-restore
+      - name: Run checks without connecting devices
+        run: dotnet run --project tests/Tests.csproj -c Release --no-build
